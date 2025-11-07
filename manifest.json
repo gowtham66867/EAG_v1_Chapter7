@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "Digital Aura",
+  "version": "1.0",
+  "description": "An AI-powered browser extension that summarizes web pages locally.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "http://127.0.0.1:5002/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["sidebar.html", "sidebar.js", "transformers.min.js", "context_analyzer.js"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "exclude_matches": [
+        "*://mail.google.com/*",
+        "*://web.whatsapp.com/*",
+        "*://accounts.google.com/*",
+        "*://myaccount.google.com/*",
+        "*://*.paypal.com/*",
+        "*://*.stripe.com/*",
+        "*://facebook.com/messages/*",
+        "*://messenger.com/*",
+        "*://slack.com/*",
+        "*://discord.com/*",
+        "*://teams.microsoft.com/*"
+      ]
+    }
+  ]
+}

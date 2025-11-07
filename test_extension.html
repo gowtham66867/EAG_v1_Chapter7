@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Extension Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px; font-size: 16px; }
+        .result { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .error { background: #f8d7da; border-color: #f5c6cb; }
+    </style>
+</head>
+<body>
+    <h1>Extension Communication Test</h1>
+    <button onclick="testBackend()">Test Backend Direct</button>
+    <button onclick="testExtension()">Test Extension Communication</button>
+    <div id="results"></div>
+
+    <script>
+        async function testBackend() {
+            const results = document.getElementById('results');
+            try {
+                const response = await fetch('http://127.0.0.1:5002/', {
+                    method: 'GET'
+                });
+                const data = await response.json();
+                results.innerHTML += `<div class="result success">Backend Test: ${JSON.stringify(data)}</div>`;
+            } catch (error) {
+                results.innerHTML += `<div class="result error">Backend Error: ${error.message}</div>`;
+            }
+        }
+
+        function testExtension() {
+            const results = document.getElementById('results');
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                chrome.runtime.sendMessage({
+                    type: 'manual_index',
+                    url: window.location.href
+                }, (response) => {
+                    if (chrome.runtime.lastError) {
+                        results.innerHTML += `<div class="result error">Extension Error: ${chrome.runtime.lastError.message}</div>`;
+                    } else {
+                        results.innerHTML += `<div class="result success">Extension Response: ${JSON.stringify(response)}</div>`;
+                    }
+                });
+            } else {
+                results.innerHTML += `<div class="result error">Chrome extension API not available</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
